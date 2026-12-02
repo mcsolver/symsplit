@@ -15,7 +15,7 @@ write_output() {
 }
 
 task() {
-  out=$(./bin/run.o ${MCSP_HEURISTIC} ./${1} ./${2} -l -q -t ${TIMEOUT})
+  out=$(./bin/run.o ${MCSP_HEURISTIC} ./${1} ./${2} -l -q ${SOLVER_ARGS:-} -t ${TIMEOUT})
   out="${1}, ${2}, ${out}"
 
   until write_output "$out" "$3"; do

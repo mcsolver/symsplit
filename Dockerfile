@@ -12,7 +12,8 @@
 # Standalone:
 #   docker build -t symsplit --build-arg REPO_REF=dev .
 #   docker run --rm -v "$PWD/results/symsplit:/app/results" \
-#     -e MCSP_HEURISTIC=min_max -e TIMEOUT=1000 -e N_PARALLEL=8 symsplit
+#     -e MCSP_HEURISTIC=min_max -e TIMEOUT=1000 -e N_PARALLEL=8 \
+#     -e SOLVER_ARGS=--no-self-loops symsplit   # SOLVER_ARGS: extra solver flags (SymSplit only)
 
 FROM ubuntu:24.04
 
@@ -61,6 +62,7 @@ cat > configs/run.env <<ENV
 MCSP_HEURISTIC=${MCSP_HEURISTIC}
 TIMEOUT=${TIMEOUT}
 N_PARALLEL=${N_PARALLEL}
+SOLVER_ARGS="${SOLVER_ARGS:-}"
 ENV
 echo "configs/run.env:"; cat configs/run.env
 exec ./run.sh "$@"

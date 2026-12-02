@@ -38,7 +38,7 @@ async def solve(
 
     try:
         cmd = [BINARY, heuristic, f1_path, f2_path,
-               f"--{format}", "--quiet", f"--timeout={timeout}"]
+               f"--{format}", "--quiet", "--no-self-loops", f"--timeout={timeout}"]
         if connected: cmd.append("--connected")
         if directed:  cmd.append("--directed")
         if labelled:  cmd.append("--labelled")

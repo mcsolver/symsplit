@@ -29,6 +29,7 @@ static struct argp_option options[] = {
     {"vertex-labelled-only",'x', 0,         0, "Use vertex labels, but not edge labels"},
     {"big-first",           'b', 0,         0, "First try to find an induced subgraph isomorphism, then decrement the target size"},
     {"timeout",             't', "timeout", 0, "Specify a timeout (seconds)"},
+    {"no-self-loops",       's', 0,         0, "Ignore self-loops in the input graphs"},
     { 0 }
 };
 
@@ -42,6 +43,7 @@ static struct {
     bool edge_labelled;
     bool vertex_labelled;
     bool big_first;
+    bool self_loops;
     Heuristic heuristic;
     char *filename1;
     char *filename2;
@@ -59,6 +61,7 @@ static void set_default_arguments() {
     arguments.edge_labelled  = false;
     arguments.vertex_labelled = false;
     arguments.big_first      = false;
+    arguments.self_loops     = true;
     arguments.filename1      = NULL;
     arguments.filename2      = NULL;
     arguments.timeout        = 0;
@@ -101,6 +104,7 @@ static error_t parse_opt(int key, char *arg, struct argp_state *state) {
             arguments.vertex_labelled = true;
             break;
         case 'b': arguments.big_first = true; break;
+        case 's': arguments.self_loops = false; break;
         case 't': arguments.timeout = std::stoi(arg); break;
         case ARGP_KEY_ARG:
             if (arguments.arg_num == 0) {
@@ -136,9 +140,9 @@ int main(int argc, char** argv) {
 
     char format = arguments.dimacs ? 'D' : arguments.lad ? 'L' : 'B';
     Graph g0 = read_graph(arguments.filename1, format, arguments.directed,
-                         arguments.edge_labelled, arguments.vertex_labelled);
+                         arguments.edge_labelled, arguments.vertex_labelled, arguments.self_loops);
     Graph g1 = read_graph(arguments.filename2, format, arguments.directed,
-                         arguments.edge_labelled, arguments.vertex_labelled);
+                         arguments.edge_labelled, arguments.vertex_labelled, arguments.self_loops);
 
     SolverParams params;
     params.connected  = arguments.connected;

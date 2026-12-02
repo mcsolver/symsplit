@@ -261,7 +261,7 @@ All tests passed.
 
 ## Running
 ```shell
-$ ./bin/run.o min_max ./data/tests/general/pattern ./data/tests/general/target -l -q -t 100
+$ ./bin/run.o min_max ./data/tests/general/pattern ./data/tests/general/target -l -q -s -t 100
 7, 1, 2.1875e-05, 5.5167e-05, 244, 7, 159, 0, 18, 0
 ```
 
@@ -278,6 +278,7 @@ Usage: `./bin/run.o HEURISTIC PATTERN TARGET [options]`, where `HEURISTIC` is `m
 | `-a`, `--labelled` | Use edge and vertex labels |
 | `-x`, `--vertex-labelled-only` | Use vertex labels only |
 | `-b`, `--big-first` | Try an induced subgraph isomorphism first, then decrease the target size |
+| `-s`, `--no-self-loops` | Ignore self-loops (by default a self-loop is kept as a vertex label, as in McSplit) |
 
 To run the experiments without Docker, first download the benchmark graphs into `data/` (the archive's
 SHA-256 is `5ad4332924186acd6fd5ca9e38577e2556d8e4f3ae6f7867e4c9c04a5e15941d`), then run `run.sh`:
@@ -286,6 +287,6 @@ $ curl -fL -o data.zip https://raw.githubusercontent.com/BuddhiWathsala/mcs-data
 $ shasum -a 256 data.zip        # sha256sum on Linux
 $ unzip -q -o data.zip -x '__MACOSX/*' && rm data.zip
 $ mkdir -p configs results
-$ printf 'MCSP_HEURISTIC=min_max\nTIMEOUT=10\nN_PARALLEL=4\n' > configs/run.env
+$ printf 'MCSP_HEURISTIC=min_max\nTIMEOUT=10\nN_PARALLEL=4\nSOLVER_ARGS=--no-self-loops\n' > configs/run.env
 $ ./run.sh
 ```

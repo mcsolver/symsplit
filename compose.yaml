@@ -14,6 +14,7 @@ x-experiment: &experiment
     MCSP_HEURISTIC: ${MCSP_HEURISTIC:-min_max}
     TIMEOUT: ${TIMEOUT:-10}
     N_PARALLEL: ${N_PARALLEL:-4}
+    SOLVER_ARGS: ""
 
 services:
   symsplit:
@@ -23,8 +24,14 @@ services:
       context: .
       args:
         REPO_URL: https://github.com/mcsolver/symsplit.git
-        REPO_REF: dev
+        REPO_REF: sigmod26-reproduce
         SMOKE_TEST: make test-lad test-dimacs
+    environment:
+      MCSP_HEURISTIC: ${MCSP_HEURISTIC:-min_max}
+      TIMEOUT: ${TIMEOUT:-10}
+      N_PARALLEL: ${N_PARALLEL:-4}
+      # Ignore self-loops, as RRSplit and the other baselines do.
+      SOLVER_ARGS: --no-self-loops
     volumes:
       - ./results/symsplit:/app/results
 

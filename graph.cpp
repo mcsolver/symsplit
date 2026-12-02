@@ -28,7 +28,7 @@ Graph induced_subgraph(Graph& g, std::vector<int> vv) {
     return subg;
 }
 
-static void add_edge(Graph& g, int v, int w, bool directed = false, unsigned int val = 1) {
+static void add_edge(Graph& g, int v, int w, bool directed, bool self_loops, unsigned int val = 1) {
     if (v != w) {
         if (directed) {
             g.adjmat[v][w] |= val;
@@ -37,13 +37,14 @@ static void add_edge(Graph& g, int v, int w, bool directed = false, unsigned int
             g.adjmat[v][w] = val;
             g.adjmat[w][v] = val;
         }
-    } else {
+    } else if (self_loops) {
         // Set the MSB of the vertex label to indicate a self-loop.
+        // When self_loops is false they are ignored (matching RRSplit and the other baselines).
         g.label[v] |= (1u << (BITS_PER_UNSIGNED_INT - 1));
     }
 }
 
-static Graph read_dimacs_graph(char* filename, bool directed, bool vertex_labelled) {
+static Graph read_dimacs_graph(char* filename, bool directed, bool vertex_labelled, bool self_loops) {
     Graph g(0);
 
     FILE* f = fopen(filename, "r");
@@ -69,7 +70,7 @@ static Graph read_dimacs_graph(char* filename, bool directed, bool vertex_labell
             case 'e':
                 if (sscanf(line, "e %d %d", &v, &w) != 2)
                     fail("Error reading a line beginning with e.\n");
-                add_edge(g, v - 1, w - 1, directed);
+                add_edge(g, v - 1, w - 1, directed, self_loops);
                 edges_read++;
                 break;
             case 'n':
@@ -89,7 +90,7 @@ static Graph read_dimacs_graph(char* filename, bool directed, bool vertex_labell
     return g;
 }
 
-static Graph read_lad_graph(char* filename, bool directed) {
+static Graph read_lad_graph(char* filename, bool directed, bool self_loops) {
     Graph g(0);
 
     FILE* f = fopen(filename, "r");
@@ -109,7 +110,7 @@ static Graph read_lad_graph(char* filename, bool directed) {
             int w;
             if (fscanf(f, "%d", &w) != 1)
                 fail("An edge was not read correctly.\n");
-            add_edge(g, i, w, directed);
+            add_edge(g, i, w, directed, self_loops);
         }
     }
 
@@ -124,7 +125,7 @@ static int read_word(FILE* fp) {
     return (int)a[0] | (((int)a[1]) << 8);
 }
 
-static Graph read_binary_graph(char* filename, bool directed, bool edge_labelled, bool vertex_labelled) {
+static Graph read_binary_graph(char* filename, bool directed, bool edge_labelled, bool vertex_labelled, bool self_loops) {
     Graph g(0);
 
     FILE* f = fopen(filename, "rb");
@@ -157,7 +158,7 @@ static Graph read_binary_graph(char* filename, bool directed, bool edge_labelled
         for (int j = 0; j < len; j++) {
             int target = read_word(f);
             int label  = (read_word(f) >> (16 - k1)) + 1;
-            add_edge(g, i, target, directed, edge_labelled ? label : 1);
+            add_edge(g, i, target, directed, self_loops, edge_labelled ? label : 1);
         }
     }
 
@@ -165,10 +166,10 @@ static Graph read_binary_graph(char* filename, bool directed, bool edge_labelled
     return g;
 }
 
-Graph read_graph(char* filename, char format, bool directed, bool edge_labelled, bool vertex_labelled) {
-    if (format == 'D') return read_dimacs_graph(filename, directed, vertex_labelled);
-    if (format == 'L') return read_lad_graph(filename, directed);
-    if (format == 'B') return read_binary_graph(filename, directed, edge_labelled, vertex_labelled);
+Graph read_graph(char* filename, char format, bool directed, bool edge_labelled, bool vertex_labelled, bool self_loops) {
+    if (format == 'D') return read_dimacs_graph(filename, directed, vertex_labelled, self_loops);
+    if (format == 'L') return read_lad_graph(filename, directed, self_loops);
+    if (format == 'B') return read_binary_graph(filename, directed, edge_labelled, vertex_labelled, self_loops);
     fail("Unknown graph format\n");
     return Graph(0);
 }
